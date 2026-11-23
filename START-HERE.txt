@@ -1,0 +1,7 @@
+hakuX for the AISLPC RG52 Mini (64-bit EmuELEC)
+
+Download the release ZIP from the repository's Releases page and verify
+its SHA-256 using the accompanying SHA256SUMS file. The ZIP contains the
+on-device installer and installation instructions.
+
+Build from source using docs/BUILDING.md.

@@ -1,0 +1,91 @@
+{
+  "format": 1,
+  "state": "Corresponding source with port changes already applied. Original licenses retained.",
+  "upstream": {
+    "source": {
+      "url": "https://github.com/rfandango/hakuX.git",
+      "commit": "a7cdb5a975e31730d488c47f6f10440b16c1e6f4",
+      "trimui_patched_base": "e11ee60b90742a368a08f7f5339af10048a63a04",
+      "scope": "native and hw core merged into published TrimUI port"
+    },
+    "source/external/fex": {
+      "url": "https://github.com/rfandango/FEX.git",
+      "commit": "52018bf46a8279b22bce738548ab3f40db467064"
+    },
+    "deps/volk": {
+      "url": "https://github.com/zeux/volk",
+      "commit": "0b17a763ba5643e32da1b2152f8140461b3b7345"
+    },
+    "deps/glslang": {
+      "url": "https://github.com/KhronosGroup/glslang",
+      "commit": "b5782e52ee2f7b3e40bb9c80d15b47016e008bc9"
+    },
+    "deps/spirv_reflect": {
+      "url": "https://github.com/KhronosGroup/SPIRV-Reflect",
+      "commit": "ef913b3ab3da1becca3cf46b15a10667c67bebe5"
+    },
+    "deps/vma": {
+      "url": "https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator",
+      "commit": "1d8f600fd424278486eade7ed3e877c99f0846b1"
+    },
+    "deps/root/subprojects/nv2a_vsh_cpu": {
+      "url": "https://github.com/xemu-project/nv2a_vsh_cpu",
+      "commit": "561fe80da57a881f89000256b459440c0178a7ce"
+    },
+    "deps/SDL2": {
+      "url": "https://github.com/libsdl-org/SDL.git",
+      "commit": "79ec168f3c1e2fe27335cb8886439f7ef676fb49"
+    },
+    "deps/zlib": {
+      "url": "https://github.com/madler/zlib.git",
+      "commit": "51b7f2abdade71cd9bb0e7a373ef2610ec6f9daf"
+    },
+    "deps/Vulkan-Headers": {
+      "url": "https://github.com/KhronosGroup/Vulkan-Headers.git",
+      "commit": "6802bb4733b63ed5efd3adb308a6c885ef180ea1"
+    },
+    "deps/libslirp": {
+      "version": "4.7.0",
+      "url": "https://deb.debian.org/debian/pool/main/libs/libslirp/libslirp_4.7.0.orig.tar.bz2",
+      "sha256": "358ce8b6ea59ec9deac937cc754f0115b992839e7b0cddf30ffb8f77dc21da82"
+    }
+  },
+  "archives": [
+    {
+      "file": "hakux-rg52-source.tar.gz",
+      "sha256": "c5b0545e0534c9fe4f00069d9850bd2db01e84a2bf2dc060c36810a6ee0f43b6",
+      "archive_bytes": 901642,
+      "source_files": 314,
+      "expanded_bytes": 3566143
+    },
+    {
+      "file": "fex-patched.tar.gz",
+      "sha256": "6e1b037696a9a60b63a46c184812f9c37472671b0ddbff8944cc3ce563a516fc",
+      "archive_bytes": 6261382,
+      "source_files": 6946,
+      "expanded_bytes": 40251451
+    },
+    {
+      "file": "dependencies.tar.gz",
+      "sha256": "a8d9ad6360d9a0c080695c843b2930c772b62f83548b8246b7a2d842a052e671",
+      "archive_bytes": 10314255,
+      "source_files": 4240,
+      "expanded_bytes": 97941748
+    },
+    {
+      "file": "sdl2-source.tar.gz",
+      "sha256": "2202a61ecf06be9d00d3f24322f5f62eeff82f5b396ae49153f546af8d44c554",
+      "archive_bytes": 7576009,
+      "source_files": 1753,
+      "expanded_bytes": 78679486
+    },
+    {
+      "file": "libslirp-source.tar.gz",
+      "sha256": "c54f7e6d3394b6577ebf26a7c68c211e4e9618235d7b064fcddca39159d612b1",
+      "archive_bytes": 141778,
+      "source_files": 69,
+      "expanded_bytes": 577656
+    }
+  ],
+  "system_libraries": "Firmware SDL2 and Vulkan are supplied by the target."
+}

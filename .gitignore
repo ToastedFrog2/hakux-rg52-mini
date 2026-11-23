@@ -1,0 +1,8 @@
+.DS_Store
+._*
+__pycache__/
+port/build/
+port/dist/
+port/source/
+port/deps/
+/release/*.zip
