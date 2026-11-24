@@ -8,7 +8,8 @@ systems may use different drivers, display orientation, or controls.
 The Linux port has been exercised with an Xbox graphics test program and
 Need for Speed Underground 2. Earlier on-device checks reached the title
 screen and a circuit race, with the overlay and exit controls working.
-The initial release package has a clean host build and archive validation.
+The v0.1.1 package uses the same emulator binary as v0.1.0. The Ports installer
+flow was checked in a host fixture.
 Frame rates in demanding games are limited by guest CPU emulation as well
 as rendering and thermal throttling. Expect variable frame rates, and test
 compatibility on a per-game basis.

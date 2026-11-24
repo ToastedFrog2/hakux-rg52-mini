@@ -1,13 +1,22 @@
 # Installation and recovery
 
 This package targets the AISLPC RG52 Mini running stock 64-bit EmuELEC with
-a working Mali Vulkan driver. The system uses the firmware SDL2 and Vulkan
-libraries. Extract the ZIP and copy the hakuX-RG52-Mini folder to the ROM card.
-On the handheld, close any running game, then run the installer as root.
+a working Mali Vulkan driver. It uses the system SDL2 and Vulkan libraries.
 
-```sh
-bash /storage/roms/hakuX-RG52-Mini/install.sh
-```
+1. Unzip the release on your computer. Open the EmuELEC ROM partition
+   (often named `EEROMS`).
+2. Copy `Install hakuX RG52 Mini.sh` into `ports_scripts/` on the card.
+   Copy the `hakux-rg52-install` folder into `ports/`. The ZIP already
+   places both items in those folders. Merge with existing folders when asked.
+3. Put at least one supported game image in `Xbox/` on the card. Create the
+   folder if needed.
+4. Boot the RG52 Mini. Open **Ports** and select **Install hakuX RG52 Mini**.
+   EmulationStation reloads when the offline installer finishes. Open **Xbox**
+   to select a game.
+
+If the installer does not appear, check that its `.sh` file is directly
+inside `ports_scripts/` and reboot. If installation fails, check
+`hakuX-RG52-Install.log` at the root of the ROM card.
 
 The installer verifies its payload before updating the Xbox system and
 refreshing EmulationStation. Use the `Xbox` directory at the root of the ROM

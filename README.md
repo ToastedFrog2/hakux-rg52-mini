@@ -6,15 +6,13 @@ port][trimui] for the RG52 Mini's RK3562, Cortex-A53 CPU and Mali-G52 GPU.
 
 ## Install
 
-1. Download the ZIP and checksum from [Releases][releases].
-2. Extract the ZIP and copy the `hakuX-RG52-Mini` folder to the root of the EmuELEC ROM card.
-3. On the handheld, run this once from a root shell with no game open:
-
-   ```bash
-   bash /storage/roms/hakuX-RG52-Mini/install.sh
-   ```
-
-4. Put your own Xbox images in `Xbox/` on the ROM card. Open **Xbox** in EmulationStation.
+1. Download and unzip the latest ZIP from [Releases][releases].
+2. Copy the included `ports` and `ports_scripts` folders to the root of the
+   EmuELEC ROM card, merging them with the existing folders.
+3. Put your own game images in `Xbox/` on the card. Create that folder if needed.
+4. Boot the handheld and select **Ports → Install hakuX RG52 Mini**. The
+   installer runs offline and refreshes EmulationStation. Open **Xbox** once
+   it detects a supported game image.
 
 The installer updates the existing Xbox entry and saves the original launcher
 and configuration in `/storage/backup/hakux-rg52-install`. See

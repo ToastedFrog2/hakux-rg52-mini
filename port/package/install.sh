@@ -4,6 +4,11 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 APP=/storage/roms/ports/hakux-emuelec
 ES=/storage/.config/emulationstation
 BACKUP=/storage/backup/hakux-rg52-install
+case "${1:-}" in
+    --from-ports) exec >>/storage/roms/hakuX-RG52-Install.log 2>&1 ;;
+    '') ;;
+    *) echo 'Unknown installer option.' >&2; exit 2 ;;
+esac
 [ "$(id -u)" = 0 ] || { echo 'Run on the handheld as root.' >&2; exit 1; }
 [ "$(uname -m)" = aarch64 ] && [ -f "$ES/es_systems.cfg" ] || {
     echo 'This installer requires a running 64-bit EmuELEC system.' >&2

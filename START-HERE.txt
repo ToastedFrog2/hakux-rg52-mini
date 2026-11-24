@@ -1,7 +1,10 @@
 hakuX for the AISLPC RG52 Mini (64-bit EmuELEC)
 
-Download the release ZIP from the repository's Releases page and verify
-its SHA-256 using the accompanying SHA256SUMS file. The ZIP contains the
-on-device installer and installation instructions.
+1. Unzip this package. Copy the ports and ports_scripts folders to the
+   root of the EmuELEC ROM card. Merge with the existing folders.
+2. Put your own game images in Xbox/ on the card. Create the folder if needed.
+3. Boot the handheld. Select Ports > Install hakuX RG52 Mini and wait for
+   the menu to reload. Open Xbox to select a game.
 
-Build from source using docs/BUILDING.md.
+Installation works offline. See INSTALL.md for controls, backups and
+where to find the install log.
