@@ -53,10 +53,10 @@
   "archives": [
     {
       "file": "hakux-rg52-source.tar.gz",
-      "sha256": "c5b0545e0534c9fe4f00069d9850bd2db01e84a2bf2dc060c36810a6ee0f43b6",
-      "archive_bytes": 901642,
+      "sha256": "8e987ca1831dc913b4c0240d35591feefb8bbd1299017d9ae4c837d23da05915",
+      "archive_bytes": 901630,
       "source_files": 314,
-      "expanded_bytes": 3566143
+      "expanded_bytes": 3566101
     },
     {
       "file": "fex-patched.tar.gz",
@@ -87,5 +87,10 @@
       "expanded_bytes": 577656
     }
   ],
-  "system_libraries": "Firmware SDL2 and Vulkan are supplied by the target."
+  "system_libraries": "Firmware SDL2 and Vulkan are supplied by the target.",
+  "port_release": "v0.1.2",
+  "port_changes": [
+    "Updated to the installed RG52 emulator source, including input priority and menu changes.",
+    "Distribution executable retains installed executable code with neutral diagnostic paths."
+  ]
 }

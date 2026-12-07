@@ -32,8 +32,10 @@ static char *trim(char *s){while(*s==' '||*s=='\t')s++;size_t n=strlen(s);while(
 static bool clean_name(const char *s){return *s && strcmp(s,".") && strcmp(s,"..") && !strpbrk(s,"/\\\t\r\n");}
 static bool join(char *out,size_t n,const char *a,const char *b){return snprintf(out,n,"%s/%s",a,b)<(int)n;}
 static bool regular(const char *p){struct stat s;return !lstat(p,&s)&&S_ISREG(s.st_mode);}
-static bool saved_cheat(const char *name){char path[600],line[128];snprintf(path,sizeof(path),"%s/enabled-cheats",directory);FILE *f=fopen(path,"r");if(!f)return false;bool found=false;while(fgets(line,sizeof(line),f))if(!strcmp(trim(line),name))found=true;fclose(f);return found;}
-static bool save_cheats(void){char path[600],temp[610];snprintf(path,sizeof(path),"%s/enabled-cheats",directory);snprintf(temp,sizeof(temp),"%s.tmp",path);FILE *f=fopen(temp,"w");if(!f)return false;bool ok=true;for(unsigned i=0;i<nc_cheat_count();i++)if(nc_cheat_on(i)&&fprintf(f,"%s\n",nc_cheat_name(i))<0)ok=false;if(fflush(f)||fsync(fileno(f)))ok=false;if(fclose(f))ok=false;if(ok)ok=rename(temp,path)==0;if(!ok)unlink(temp);return ok;}
+static bool is_action_name(const char *s){return !strncasecmp(s,"ACT: ",5)||!strncasecmp(s,"SET: ",5);}
+static bool is_action_idx(unsigned i){return i<ncheats&&cheats[i].once&&is_action_name(cheats[i].name);}
+static bool saved_cheat(const char *name){if(is_action_name(name))return false;char path[600],line[128];snprintf(path,sizeof(path),"%s/enabled-cheats",directory);FILE *f=fopen(path,"r");if(!f)return false;bool found=false;while(fgets(line,sizeof(line),f))if(!strcmp(trim(line),name))found=true;fclose(f);return found;}
+static bool save_cheats(void){char path[600],temp[610];snprintf(path,sizeof(path),"%s/enabled-cheats",directory);snprintf(temp,sizeof(temp),"%s.tmp",path);FILE *f=fopen(temp,"w");if(!f)return false;bool ok=true;for(unsigned i=0;i<nc_cheat_count();i++)if(!is_action_idx(i)&&nc_cheat_on(i)&&fprintf(f,"%s\n",nc_cheat_name(i))<0)ok=false;if(fflush(f)||fsync(fileno(f)))ok=false;if(fclose(f))ok=false;if(ok)ok=rename(temp,path)==0;if(!ok)unlink(temp);return ok;}
 static bool save_mod(unsigned i){char path[600],temp[610];snprintf(path,sizeof(path),"%s/enabled",mods[i].path);snprintf(temp,sizeof(temp),"%s.tmp",path);FILE *f=fopen(temp,"w");if(!f)return false;bool ok=fprintf(f,"%d\n",mods[i].on)>0;if(fflush(f)||fsync(fileno(f)))ok=false;if(fclose(f))ok=false;if(ok)ok=rename(temp,path)==0;if(!ok)unlink(temp);return ok;}
 static int mod_compare(const void *a,const void *b){return strcmp(((const __typeof__(mods[0])*)a)->id,((const __typeof__(mods[0])*)b)->id);}
 static bool files(FILE *out,const char *root,const char *rel,unsigned depth){
@@ -65,14 +67,14 @@ void hakux_extras_prepare(NcDisc *disc){
 unsigned hakux_extras_rows(void){return nmods+nc_cheat_count()+2;}
 void hakux_extras_line(unsigned row,char *out,size_t n){
  unsigned nc=nc_cheat_count();
- if(row<nmods)snprintf(out,n,"MOD [%s] %.39s",mods[row].on?"ON":"OFF",mods[row].name);
- else if(row<nmods+nc)snprintf(out,n,"CHEAT [%s] %.36s",nc_cheat_on(row-nmods)?"ON":"OFF",nc_cheat_name(row-nmods));
+ if(row<nmods)snprintf(out,n,"MOD [%s] %.44s",mods[row].on?"ON":"OFF",mods[row].name);
+ else if(row<nmods+nc){unsigned i=row-nmods;if(is_action_idx(i))snprintf(out,n,"[RUN] %.48s",nc_cheat_name(i));else snprintf(out,n,"CHEAT [%s] %.42s",nc_cheat_on(i)?"ON":"OFF",nc_cheat_name(i));}
  else snprintf(out,n,"%s",row==nmods+nc?"DISABLE ALL CHEATS":"BACK TO SETTINGS");
 }
 bool hakux_extras_choose(unsigned row,char *status,size_t n){
  unsigned nc=nc_cheat_count();
  if(row<nmods){mods[row].on=!mods[row].on;bool ok=save_mod(row);if(!ok)mods[row].on=!mods[row].on;snprintf(status,n,ok?"MOD SAVED - APPLY SETTINGS AND RESTART":"COULD NOT SAVE MOD CHOICE");}
- else if(row<nmods+nc){unsigned i=row-nmods;bool was=nc_cheat_on(i);nc_cheat_set(i,!was);bool ok=directory[0]&&save_cheats();snprintf(status,n,ok?"CHEAT CHANGED - APPLIES ON RESUME":"CHEAT CHANGED - COULD NOT SAVE CHOICE");}
+ else if(row<nmods+nc){unsigned i=row-nmods;if(is_action_idx(i)){nc_cheat_set(i,false);nc_cheat_set(i,true);snprintf(status,n,"QUEUED - PRESS B OR MENU TO RESUME AND APPLY");}else{bool was=nc_cheat_on(i);nc_cheat_set(i,!was);bool ok=directory[0]&&save_cheats();snprintf(status,n,ok?"CHEAT CHANGED - APPLIES ON RESUME":"CHEAT CHANGED - COULD NOT SAVE CHOICE");}}
  else if(row==nmods+nc){for(unsigned i=0;i<nc;i++)nc_cheat_set(i,false);bool ok=directory[0]&&save_cheats();snprintf(status,n,ok?"ALL CHEATS DISABLED":"CHEATS DISABLED FOR THIS SESSION");}
  else return true;
  return false;

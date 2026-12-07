@@ -8,7 +8,7 @@ if [ -z "$STRIP" ]; then
     STRIP=$(command -v llvm-strip || command -v aarch64-linux-gnu-strip || true)
 fi
 [ -n "$STRIP" ] || { echo 'Install llvm-strip or set RG52_STRIP to an AArch64 strip tool.' >&2; exit 1; }
-VERSION=v0.1.0
+VERSION=v0.1.2
 REMAP="-ffile-prefix-map=$PWD=."
 cmake -S source/native -B build/core -G Ninja \
     -DCMAKE_TOOLCHAIN_FILE="$PWD/toolchains/rg52.cmake" \

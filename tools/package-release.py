@@ -6,7 +6,7 @@ from pathlib import Path
 import tarfile
 import zipfile
 
-VERSION = "v0.1.1"
+VERSION = "v0.1.2"
 root = Path(__file__).resolve().parents[1]
 port = root / "port"
 release = root / "release"

@@ -208,22 +208,36 @@ bool hakux_menu_input(SDL_GameController *pad)
     unsigned buttons=0;
     if(pad) {
         const SDL_GameControllerButton b[]={SDL_CONTROLLER_BUTTON_DPAD_UP,SDL_CONTROLLER_BUTTON_DPAD_DOWN,
-            SDL_CONTROLLER_BUTTON_DPAD_LEFT,SDL_CONTROLLER_BUTTON_DPAD_RIGHT,SDL_CONTROLLER_BUTTON_A,SDL_CONTROLLER_BUTTON_B};
-        for(unsigned i=0;i<6;i++)if(SDL_GameControllerGetButton(pad,b[i]))buttons|=1u<<i;
+            SDL_CONTROLLER_BUTTON_DPAD_LEFT,SDL_CONTROLLER_BUTTON_DPAD_RIGHT,SDL_CONTROLLER_BUTTON_A,SDL_CONTROLLER_BUTTON_B,
+            SDL_CONTROLLER_BUTTON_LEFTSHOULDER,SDL_CONTROLLER_BUTTON_RIGHTSHOULDER};
+        for(unsigned i=0;i<8;i++)if(SDL_GameControllerGetButton(pad,b[i]))buttons|=1u<<i;
     }
     unsigned edge=buttons&~ui.previous;
     if(toggled)edge=0; /* A held gameplay button cannot activate the menu. */
     Uint32 now=SDL_GetTicks();
-    if(buttons!=ui.previous) {ui.repeat_button=buttons&15;ui.repeat_at=now+350;}
+    if(buttons!=ui.previous) {ui.repeat_button=buttons&(15|192);ui.repeat_at=now+350;}
     else if(ui.repeat_button && (Sint32)(now-ui.repeat_at)>=0) {edge|=ui.repeat_button;ui.repeat_at=now+140;}
     ui.previous=buttons;
     if(ui.open && ui.extras) {
+        int rows=(int)hakux_extras_rows();
         if(edge&32) {ui.extras=false;ui.status[0]=0;ui.revision++;}
-        else if(edge&3) {ui.extra_row=(ui.extra_row+(edge&1?-1:1)+hakux_extras_rows())%hakux_extras_rows();ui.status[0]=0;ui.revision++;}
+        else if((edge&3) && rows>0) {ui.extra_row=(ui.extra_row+(edge&1?-1:1)+rows)%rows;ui.status[0]=0;ui.revision++;}
+        else if((edge&192) && rows>0) {
+            int next=ui.extra_row+(edge&64?-MAP_VISIBLE:MAP_VISIBLE);
+            if(next<0)next=0;
+            if(next>=rows)next=rows-1;
+            ui.extra_row=next;ui.status[0]=0;ui.revision++;
+        }
         else if(edge&(12|16)) {if(hakux_extras_choose(ui.extra_row,ui.status,sizeof(ui.status)))ui.extras=false;ui.revision++;}
     } else if(ui.open && ui.mapping) {
         if(edge&32) {ui.mapping=false;ui.status[0]=0;ui.revision++;}
         else if(edge&3) {ui.map_row=(ui.map_row+(edge&1?-1:1)+MAP_ROWS)%MAP_ROWS;ui.status[0]=0;ui.revision++;}
+        else if(edge&192) {
+            int next=ui.map_row+(edge&64?-MAP_VISIBLE:MAP_VISIBLE);
+            if(next<0)next=0;
+            if(next>=MAP_ROWS)next=MAP_ROWS-1;
+            ui.map_row=next;ui.status[0]=0;ui.revision++;
+        }
         else if(edge&(12|16)) {
             if(ui.map_row<MAP_ACTIONS) {
                 controller_map[ui.map_row]=(controller_map[ui.map_row]+(edge&4?MAP_ACTIONS:1))%(MAP_ACTIONS+1);
@@ -316,11 +330,21 @@ static unsigned bits(char c,int y)
     if(c>='A'&&c<='Z')return glyphs[c-'A'][y];
     if(c>='0'&&c<='9')return glyphs[26+c-'0'][y];
     if(c=='.')return y==6?4:0;
+    if(c==',')return y==5?4:y==6?8:0;
     if(c==':')return y==2||y==5?4:0;
     if(c=='-')return y==3?14:0;
+    if(c=='+')return y==3?14:(y>=1&&y<=5?4:0);
+    if(c=='*')return y==1||y==5?10:y==2||y==4?4:y==3?31:0;
     if(c=='/')return 1u<<(y<5?y:4);
     if(c=='(')return y==0||y==6?2:4;
     if(c==')')return y==0||y==6?8:4;
+    if(c=='[')return y==0||y==6?14:8;
+    if(c==']')return y==0||y==6?14:2;
+    if(c=='<')return y==1||y==5?2:y==2||y==4?4:y==3?8:0;
+    if(c=='>')return y==1||y==5?8:y==2||y==4?4:y==3?2:0;
+    if(c=='!')return y<4||y==6?4:0;
+    if(c=='%')return y==0?25:y==1?26:y==2?2:y==3?4:y==4?8:y==5?11:19;
+    if(c=='\'')return y<2?4:0;
     if(c=='?')return y==0?14:y==1?17:y==2?2:y==3?4:y==6?4:0;
     return 0;
 }
@@ -387,12 +411,13 @@ void hakux_menu_draw(VkCommandBuffer cb,const struct VolkDeviceTable *t,uint32_t
             text(144,133+(i-first)*40,line,3,w,h);
         }
     } else if(ui.extras) {
-        text(144,100,hakux_extras_game_key(),2,w,h);
         unsigned rows=hakux_extras_rows();
+        char info[80];snprintf(info,sizeof(info),"%s   [%d/%u]",hakux_extras_game_key(),ui.extra_row+1,rows);
+        text(144,100,info,2,w,h);
         for(unsigned i=extra_top;i<rows && i<(unsigned)extra_top+MAP_VISIBLE;i++) {char line[80];hakux_extras_line(i,line,sizeof(line));text(144,133+(i-extra_top)*40,line,3,w,h);}
         if(rows==2)text(144,470,"NO MODS OR CHEATS FOR THIS GAME VERSION",2,w,h);
     } else for(int i=top;i<ROWS && i<top+SETTINGS_VISIBLE;i++)text(144,133+(i-top)*40,lines[i],3,w,h);
-    text(144,550,"UP/DOWN SELECT   LEFT/RIGHT CHANGE   A CHOOSE",2,w,h);
+    text(144,550,ui.extras?"UP/DOWN SELECT   L1/R1 PAGE   A TOGGLE OR RUN":"UP/DOWN SELECT   LEFT/RIGHT CHANGE   A CHOOSE",2,w,h);
     text(144,574,(ui.mapping||ui.extras)?"B BACK   MENU RESUME   START AND SELECT HOLD TO EXIT":"B OR MENU RESUME   SCALE AND LAN CHANGES RESTART GAME",2,w,h);
     text(144,618,ui.confirm?"A CONFIRM - UNSAVED PROGRESS WILL BE LOST : B CANCEL":ui.status,2,w,h);
     clear_rects(cb,t,.88f,.94f,1);

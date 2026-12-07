@@ -6,6 +6,7 @@
 #include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <sys/resource.h>
 #include <unistd.h>
 #include "hakux/menu.h"
 
@@ -56,6 +57,7 @@ static void pad_state(SDL_GameController *pad) {
 static void *input(void *unused) {
     bool menu_key=false;
     pthread_setname_np(pthread_self(), "hakux-input");
+    setpriority(PRIO_PROCESS, 0, -15);
     SDL_GameController *pad = NULL;
     for (;;) {
         SDL_Event e;
@@ -79,7 +81,7 @@ static void *input(void *unused) {
         else
 #endif
         pad_state(pad);
-        SDL_Delay(4);
+        SDL_Delay(2);
     }
     return NULL;
 }

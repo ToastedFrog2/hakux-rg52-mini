@@ -4,6 +4,15 @@ An experimental original Xbox emulator port for the **AISLPC RG52 Mini**
 running 64-bit EmuELEC. It adapts [hakuX][upstream] and the [TrimUI Smart Pro
 port][trimui] for the RG52 Mini's RK3562, Cortex-A53 CPU and Mali-G52 GPU.
 
+![Need for Speed Underground 2 running on the RG52 Mini](docs/images/rg52-gameplay.png)
+
+*An earlier on-device gameplay test. Performance varies by game and scene.*
+
+The **v0.1.2** release updates the emulator and corresponding source to the
+latest installed RG52 build. It includes faster controller polling, menu
+paging, improved one-shot cheat actions, and a vertex-offset adjustment.
+See the [release notes](docs/RELEASES.md) for verification and build details.
+
 ## Install
 
 1. Download and unzip the latest ZIP from [Releases][releases].
